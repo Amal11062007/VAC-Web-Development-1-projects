@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanderpass: Trip Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1d1650;--paper:#fffaf2;--ink:#211a4a;--soft:#6b648f;--tangerine:#ff8a4c;--teal:#12a594}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 Outfit,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(170deg,var(--night),#6a3d9a 50%,#ff9e7a) fixed}
+h1,h2,.code{font-family:Unbounded,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:1.5rem 1rem 6rem}
+header{color:#fff;padding:1rem 0 1.5rem}
+h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.1}
+.sky{position:relative;height:50px;border-bottom:2px dashed #fff6;margin-bottom:.8rem;overflow:hidden}
+.sky span{position:absolute;bottom:0;font-size:2rem;animation:fly 12s linear infinite}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:1.5rem;align-items:start}
+form{background:#ffffff1f;backdrop-filter:blur(14px);border:1px solid #fff4;border-radius:24px;padding:1.2rem;color:#fff;position:sticky;top:1rem}
+h2{font-size:1.1rem}
+label{display:block;margin-top:.65rem;font-weight:500}
+input,select,button{font:inherit;border:0;border-radius:12px;padding:.6rem .8rem;background:var(--paper);color:var(--ink)}
+label input,label select{display:block;width:100%}
+button{cursor:pointer;font-weight:700;transition:transform .2s,filter .2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.07)}
+:focus-visible{outline:3px solid var(--tangerine);outline-offset:2px}
+.go{background:var(--tangerine);width:100%;margin-top:1rem}
+#cancel{width:100%;margin-top:.5rem}
+.tools{display:flex;gap:.6rem;flex-wrap:wrap}
+.tools input{flex:1;min-width:180px}
+#stats{color:#fff;margin:.8rem 0}
+.pass{display:grid;grid-template-columns:1fr 150px;margin-bottom:1rem;animation:in .5s backwards;transition:translate .3s,opacity .3s,scale .3s;filter:drop-shadow(0 10px 14px #1d165055)}
+.pass:hover{translate:0 -4px}
+.pass.out{opacity:0;translate:80px 0;scale:.9}
+.main,.stub{background:radial-gradient(circle at var(--x) 0,#0000 12px,var(--paper) 13px) top/100% 51% no-repeat,radial-gradient(circle at var(--x) 100%,#0000 12px,var(--paper) 13px) bottom/100% 51% no-repeat;padding:1.1rem 1.3rem}
+.main{--x:100%;border-radius:20px 0 0 20px;min-width:0}
+.stub{--x:0%;border-radius:0 20px 20px 0;border-left:2px dashed #c9c2e0;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.4rem}
+.route{display:flex;align-items:center;gap:.8rem}
+.code{font-size:clamp(1.4rem,4vw,2.2rem)}
+.line{flex:1;border-top:2px dotted var(--soft);text-align:center;height:0}
+.line span{position:relative;top:-.85rem;display:inline-block;transition:translate .5s}
+.pass:hover .line span{translate:24px 0}
+.meta{color:var(--soft);overflow-wrap:anywhere}
+.stub b{font:800 1.5rem Unbounded,sans-serif}
+.stub button{font-size:.85rem;padding:.3rem;background:#ece8fa}
+.actions{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.actions button{background:#ece8fa;font-size:.9rem;padding:.35rem .8rem}
+.stamp{display:inline-block;color:var(--teal);border:3px double;border-radius:8px;padding:0 .6rem;rotate:-10deg;font-weight:700;animation:stamp .4s}
+.empty{color:#fff;text-align:center;padding:3rem 1rem}
+#toast{position:fixed;bottom:1rem;left:50%;translate:-50% 0;display:flex;gap:1rem;align-items:center;background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:14px;width:max-content;max-width:94vw;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(30px)}}
+@keyframes stamp{from{opacity:0;scale:2.5}}
+@keyframes fly{from{left:-10%}to{left:105%}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}form{position:static}}
+@media(max-width:480px){.pass{grid-template-columns:1fr}.main{border-radius:20px 20px 0 0;background:var(--paper)}.stub{border-radius:0 0 20px 20px;border-left:0;border-top:2px dashed #c9c2e0;background:var(--paper)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="sky" aria-hidden="true"><span>✈️</span></div>
+    <h1>Wanderpass</h1>
+    <p>Turn every trip you dream of into a boarding pass.</p>
+  </header>
+  <div class="layout">
+    <form id="form">
+      <h2 id="title">New trip</h2>
+      <label>From<input name="from" required maxlength="30" pattern=".*\S.*" placeholder="Chennai"></label>
+      <label>To<input name="to" required maxlength="30" pattern=".*\S.*" placeholder="Tokyo"></label>
+      <label>Travel date<input name="date" type="date" required></label>
+      <label>Budget (₹)<input name="budget" type="number" min="0" required></label>
+      <label>Travel by<select name="mode"><option>Flight</option><option>Train</option><option>Bus</option><option>Car</option></select></label>
+      <label>Note<input name="note" maxlength="80" placeholder="See the cherry blossoms"></label>
+      <button class="go" id="submit">Create pass</button>
+      <button type="button" id="cancel" hidden>Cancel editing</button>
+    </form>
+    <main>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search city or note" aria-label="Search trips">
+        <select id="filter" aria-label="Filter trips"><option value="all">All trips</option><option value="planned">Planned</option><option value="done">Visited</option></select>
+      </div>
+      <p id="stats"></p>
+      <div id="list"></div>
+    </main>
+  </div>
+</div>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const KEY = 'wanderpass-trips';
+const ICONS = { Flight: '✈️', Train: '🚆', Bus: '🚌', Car: '🚗' };
+const SAMPLE = [
+  { id: 't1', from: 'Chennai', to: 'Tokyo', date: '2027-03-28', budget: 120000, mode: 'Flight', note: 'Cherry blossom season', done: false },
+  { id: 't2', from: 'Madurai', to: 'Ooty', date: '2027-05-10', budget: 12000, mode: 'Bus', note: 'Tea gardens and cool air', done: false },
+];
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? SAMPLE; } catch { return SAMPLE; } };
+
+let trips = load();
+let editing = null, removed = null, timer;
+const form = $('#form');
+
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const code = (city) => esc(city.replace(/\s/g, '').slice(0, 3).toUpperCase());
+const daysTo = (date) => Math.round((new Date(`${date}T00:00`) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+
+const render = (animate = true) => {
+  const q = $('#search').value.trim().toLowerCase();
+  const filter = $('#filter').value;
+  const shown = trips
+    .filter((t) => `${t.from} ${t.to} ${t.note}`.toLowerCase().includes(q) && (filter === 'all' || t.done === (filter === 'done')))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  $('#list').innerHTML = shown.map(({ id, from, to, date, budget, mode, note, done }, i) => {
+    const days = daysTo(date);
+    const status = done ? '<span class="stamp">VISITED</span>'
+      : days > 0 ? `<b>${days}</b><span>${days === 1 ? 'day' : 'days'} to go</span>`
+      : days === 0 ? '<b>Today</b>' : '<span>Date passed</span>';
+    return `<article class="pass" data-id="${id}" style="animation:${animate ? `in .5s ${i * 80}ms backwards` : 'none'}">
+      <div class="main">
+        <div class="route"><span class="code">${code(from)}</span><div class="line"><span>${ICONS[mode]}</span></div><span class="code">${code(to)}</span></div>
+        <p><b>${esc(from)}</b> to <b>${esc(to)}</b></p>
+        <p class="meta">${new Date(`${date}T00:00`).toLocaleDateString('en-IN', { dateStyle: 'medium' })}, ₹${Number(budget).toLocaleString('en-IN')}<br>${esc(note)}</p>
+        <div class="actions"><button data-act="edit">Edit</button><button data-act="delete">Delete</button></div>
+      </div>
+      <div class="stub">${status}<button data-act="done">${done ? 'Mark as planned' : 'Mark as visited'}</button></div>
+    </article>`;
+  }).join('') || '<p class="empty">No trips here. Fill in the form or change your search.</p>';
+
+  const total = trips.filter((t) => !t.done).reduce((sum, t) => sum + Number(t.budget), 0);
+  $('#stats').textContent = `${trips.length} trips, ${trips.filter((t) => t.done).length} visited, ₹${total.toLocaleString('en-IN')} planned budget`;
+};
+
+const save = (animate) => {
+  try { localStorage.setItem(KEY, JSON.stringify(trips)); } catch { /* storage blocked */ }
+  render(animate);
+};
+
+const resetForm = () => {
+  editing = null;
+  form.reset();
+  $('#title').textContent = 'New trip';
+  $('#submit').textContent = 'Create pass';
+  $('#cancel').hidden = true;
+};
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  ['from', 'to', 'note'].forEach((k) => { data[k] = data[k].trim(); });
+  trips = editing
+    ? trips.map((t) => (t.id === editing ? { ...t, ...data } : t))
+    : [...trips, { ...data, id: `t${Date.now()}`, done: false }];
+  resetForm();
+  $('#search').value = '';
+  $('#filter').value = 'all';
+  save();
+});
+
+$('#list').addEventListener('click', (e) => {
+  const { act } = e.target.dataset;
+  if (!act) return;
+  const card = e.target.closest('.pass');
+  const trip = trips.find((t) => t.id === card.dataset.id);
+  if (!trip) return;
+
+  if (act === 'done') {
+    trip.done = !trip.done;
+    save(false);
+  } else if (act === 'edit') {
+    editing = trip.id;
+    ['from', 'to', 'date', 'budget', 'mode', 'note'].forEach((k) => { form.elements[k].value = trip[k]; });
+    $('#title').textContent = 'Edit trip';
+    $('#submit').textContent = 'Save changes';
+    $('#cancel').hidden = false;
+    form.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    card.classList.add('out');
+    card.style.animation = 'none';
+    setTimeout(() => {
+      trips = trips.filter((t) => t.id !== trip.id);
+      removed = trip;
+      if (editing === trip.id) resetForm();
+      save(false);
+      $('#toast span').textContent = `Trip to ${trip.to} deleted`;
+      $('#toast').hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { $('#toast').hidden = true; }, 5000);
+    }, 300);
+  }
+});
+
+$('#undo').addEventListener('click', () => {
+  if (removed) trips = [...trips, removed];
+  removed = null;
+  $('#toast').hidden = true;
+  save();
+});
+$('#cancel').addEventListener('click', resetForm);
+$('#search').addEventListener('input', () => render(false));
+$('#filter').addEventListener('change', () => render());
+render();
+</script>
+</body>
+</html>

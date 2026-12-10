@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>HTML Tags Showcase</title>
+<meta name="claude:search" content="A learning page that demonstrates common HTML tags and what each one does, using plain HTML with no CSS. Covers text, links, images, lists, tables, forms, media and semantic elements. An HTML cheat sheet for beginners.">
+</head>
+<body>
+
+<header>
+  <h1 id="top">HTML Tags Showcase</h1>
+  <p>Common tags from a beginner HTML course, each shown working. Built with HTML only.</p>
+</header>
+
+<nav>
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#structure">Page structure</a></li>
+    <li><a href="#headings">Headings and paragraphs</a></li>
+    <li><a href="#format">Text formatting</a></li>
+    <li><a href="#quotes">Quotations and code</a></li>
+    <li><a href="#links">Links and images</a></li>
+    <li><a href="#lists">Lists</a></li>
+    <li><a href="#tables">Tables</a></li>
+    <li><a href="#forms">Forms</a></li>
+    <li><a href="#media">Media and embeds</a></li>
+    <li><a href="#semantic">Block, inline and semantic tags</a></li>
+    <li><a href="#entities">Entities and symbols</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<hr>
+<section id="structure">
+<h2>1. Page structure</h2>
+<table border="1" cellpadding="6">
+  <tr><th>Tag</th><th>What it does</th></tr>
+  <tr><td><code>&lt;!DOCTYPE html&gt;</code></td><td>Declares an HTML5 document</td></tr>
+  <tr><td><code>&lt;html&gt;</code></td><td>Root of the page</td></tr>
+  <tr><td><code>&lt;head&gt;</code></td><td>Holds information about the page</td></tr>
+  <tr><td><code>&lt;meta&gt;</code></td><td>Sets character set, screen size and more</td></tr>
+  <tr><td><code>&lt;title&gt;</code></td><td>Text shown on the browser tab</td></tr>
+  <tr><td><code>&lt;body&gt;</code></td><td>Everything visible on the page</td></tr>
+  <tr><td><code>&lt;!-- --&gt;</code></td><td>A comment, hidden from readers</td></tr>
+</table>
+<!-- This comment is in the source code but not on screen -->
+</section>
+
+<hr>
+<section id="headings">
+<h2>2. Headings and paragraphs</h2>
+<p><code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> mark headings, from most to least important.</p>
+<h1>Heading 1</h1>
+<h2>Heading 2</h2>
+<h3>Heading 3</h3>
+<h4>Heading 4</h4>
+<h5>Heading 5</h5>
+<h6>Heading 6</h6>
+<p><code>&lt;p&gt;</code> makes a paragraph.<br><code>&lt;br&gt;</code> breaks the line. <code>&lt;hr&gt;</code> draws the line below.</p>
+<hr>
+<p><code>&lt;pre&gt;</code> keeps spaces and line breaks:</p>
+<pre>
+    *
+   ***
+  *****
+</pre>
+</section>
+
+<hr>
+<section id="format">
+<h2>3. Text formatting</h2>
+<ul>
+  <li><code>&lt;b&gt;</code>: <b>bold text</b></li>
+  <li><code>&lt;strong&gt;</code>: <strong>important text</strong></li>
+  <li><code>&lt;i&gt;</code>: <i>italic text</i></li>
+  <li><code>&lt;em&gt;</code>: <em>emphasized text</em></li>
+  <li><code>&lt;u&gt;</code>: <u>underlined text</u></li>
+  <li><code>&lt;mark&gt;</code>: <mark>highlighted text</mark></li>
+  <li><code>&lt;small&gt;</code>: <small>smaller text</small></li>
+  <li><code>&lt;del&gt;</code> and <code>&lt;ins&gt;</code>: price <del>₹500</del> <ins>₹350</ins></li>
+  <li><code>&lt;sub&gt;</code>: H<sub>2</sub>O</li>
+  <li><code>&lt;sup&gt;</code>: x<sup>2</sup></li>
+</ul>
+</section>
+
+<hr>
+<section id="quotes">
+<h2>4. Quotations and code</h2>
+<p><code>&lt;blockquote&gt;</code> sets off a long quote:</p>
+<blockquote cite="https://example.com">Practice a little every day and the tags will become familiar.</blockquote>
+<p><code>&lt;q&gt;</code> adds quote marks: She said <q>HTML is the skeleton of a page</q>.</p>
+<p><code>&lt;abbr&gt;</code> explains a short form on hover: <abbr title="HyperText Markup Language">HTML</abbr></p>
+<p><code>&lt;cite&gt;</code> names a work: <cite>My Study Notes</cite></p>
+<p><code>&lt;bdo&gt;</code> reverses text direction: <bdo dir="rtl">Hello World</bdo></p>
+<p><code>&lt;address&gt;</code> marks contact details:</p>
+<address>Asha Kumar<br>12 Sample Street<br>India</address>
+<p><code>&lt;kbd&gt;</code>: press <kbd>Ctrl</kbd> + <kbd>S</kbd>. <code>&lt;samp&gt;</code>: <samp>File saved</samp>. <code>&lt;var&gt;</code>: <var>y</var> = <var>x</var> + 1.</p>
+</section>
+
+<hr>
+<section id="links">
+<h2>5. Links and images</h2>
+<p><code>&lt;a href&gt;</code> creates a link:</p>
+<ul>
+  <li><a href="https://www.w3schools.com/html/" target="_blank">W3Schools HTML course (new tab)</a></li>
+  <li><a href="mailto:someone@example.com">Send an email</a></li>
+  <li><a href="#top">Jump to the top of this page</a></li>
+</ul>
+<p><code>&lt;img&gt;</code> shows an image. <code>alt</code> describes it, and <code>width</code> and <code>height</code> size it.</p>
+<figure>
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120'%3E%3Crect width='200' height='120' fill='skyblue'/%3E%3Ccircle cx='155' cy='35' r='20' fill='gold'/%3E%3Cpath d='M0 120L70 45L140 120Z' fill='seagreen'/%3E%3C/svg%3E" alt="A green hill under a yellow sun" width="200" height="120" usemap="#scene">
+  <figcaption><code>&lt;figure&gt;</code> with <code>&lt;figcaption&gt;</code>. Click the sun to test the image map.</figcaption>
+</figure>
+<map name="scene">
+  <area shape="circle" coords="155,35,20" href="#entities" alt="Go to symbols">
+</map>
+</section>
+
+<hr>
+<section id="lists">
+<h2>6. Lists</h2>
+<h3>Unordered: <code>&lt;ul&gt;</code></h3>
+<ul><li>Tea</li><li>Coffee<ul><li>Filter coffee</li></ul></li></ul>
+<h3>Ordered: <code>&lt;ol&gt;</code></h3>
+<ol type="A"><li>Write</li><li>Save</li><li>Open in a browser</li></ol>
+<h3>Description: <code>&lt;dl&gt;</code>, <code>&lt;dt&gt;</code>, <code>&lt;dd&gt;</code></h3>
+<dl>
+  <dt>HTML</dt><dd>Structure of a page</dd>
+  <dt>CSS</dt><dd>Style of a page</dd>
+</dl>
+</section>
+
+<hr>
+<section id="tables">
+<h2>7. Tables</h2>
+<p><code>&lt;tr&gt;</code> is a row, <code>&lt;th&gt;</code> a header cell, <code>&lt;td&gt;</code> a data cell. <code>colspan</code> and <code>rowspan</code> merge cells.</p>
+<table border="1" cellpadding="6">
+  <caption>Student marks</caption>
+  <colgroup><col><col span="2"></colgroup>
+  <thead>
+    <tr><th rowspan="2">Name</th><th colspan="2">Marks</th></tr>
+    <tr><th>Maths</th><th>Science</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Priya</td><td>92</td><td>88</td></tr>
+    <tr><td>Arun</td><td>85</td><td>90</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td>Average</td><td>88.5</td><td>89</td></tr>
+  </tfoot>
+</table>
+</section>
+
+<hr>
+<section id="forms">
+<h2>8. Forms</h2>
+<p>This is a practice form, so nothing is sent anywhere.</p>
+<form method="dialog">
+  <fieldset>
+    <legend>Student details</legend>
+    <p><label for="name">Name:</label> <input type="text" id="name" name="name" placeholder="Your name"></p>
+    <p><label for="email">Email:</label> <input type="email" id="email" name="email"></p>
+    <p><label for="pass">Password:</label> <input type="password" id="pass" name="pass"></p>
+    <p><label for="age">Age:</label> <input type="number" id="age" name="age" min="5" max="100"></p>
+    <p><label for="dob">Date of birth:</label> <input type="date" id="dob" name="dob"></p>
+    <p>Mode:
+      <label><input type="radio" name="mode" checked> Online</label>
+      <label><input type="radio" name="mode"> Offline</label></p>
+    <p><label><input type="checkbox" name="news"> Send me updates</label></p>
+    <p><label for="course">Course:</label>
+      <select id="course" name="course">
+        <optgroup label="Web"><option>HTML</option><option>CSS</option></optgroup>
+        <optgroup label="Programming"><option>Python</option><option>Java</option></optgroup>
+      </select></p>
+    <p><label for="city">Favourite browser:</label>
+      <input list="browsers" id="city" name="browser">
+      <datalist id="browsers"><option value="Chrome"><option value="Firefox"><option value="Edge"></datalist></p>
+    <p><label for="msg">Message:</label><br><textarea id="msg" name="msg" rows="4" cols="30"></textarea></p>
+    <p><label for="color">Colour:</label> <input type="color" id="color" name="color">
+      <label for="vol">Volume:</label> <input type="range" id="vol" name="vol"></p>
+    <p><label for="file">File:</label> <input type="file" id="file" name="file"></p>
+    <p><input type="reset" value="Clear form"> <button type="button">A button</button></p>
+  </fieldset>
+</form>
+</section>
+
+<hr>
+<section id="media">
+<h2>9. Media and embeds</h2>
+<p><code>&lt;iframe&gt;</code> puts a page inside a page:</p>
+<iframe title="Small embedded page" width="280" height="100" srcdoc="<meta name='color-scheme' content='light dark'><h3>Inside an iframe</h3><p>A separate document.</p>"></iframe>
+<p><code>&lt;video&gt;</code> and <code>&lt;audio&gt;</code> play media. Add your own files with <code>&lt;source&gt;</code>; these players are empty.</p>
+<video controls width="280">Your browser does not support video.</video><br>
+<audio controls>Your browser does not support audio.</audio>
+<p><code>&lt;svg&gt;</code> draws shapes:</p>
+<svg width="200" height="80" role="img" aria-label="A circle and a rectangle">
+  <circle cx="40" cy="40" r="35" fill="tomato" />
+  <rect x="95" y="10" width="95" height="60" fill="steelblue" />
+</svg>
+</section>
+
+<hr>
+<section id="semantic">
+<h2>10. Block, inline and semantic tags</h2>
+<div><code>&lt;div&gt;</code> is a block container and starts on a new line.</div>
+<p><span><code>&lt;span&gt;</code> is an inline container</span> and stays within the line.</p>
+<article>
+  <h3>An <code>&lt;article&gt;</code></h3>
+  <p>A self-contained piece, published <time datetime="2026-12-10">10 December 2026</time>.</p>
+</article>
+<aside><p><code>&lt;aside&gt;</code> holds side information.</p></aside>
+<details>
+  <summary>Click me: <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code></summary>
+  <p>This text was hidden until you opened it.</p>
+</details>
+<p><code>&lt;progress&gt;</code>: <progress value="70" max="100">70%</progress></p>
+<p><code>&lt;meter&gt;</code>: <meter value="0.6">60%</meter></p>
+<p>This page also uses <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code> and <code>&lt;footer&gt;</code>.</p>
+</section>
+
+<hr>
+<section id="entities">
+<h2>11. Entities and symbols</h2>
+<table border="1" cellpadding="6">
+  <tr><th>You type</th><th>You see</th></tr>
+  <tr><td><code>&amp;lt;</code></td><td>&lt;</td></tr>
+  <tr><td><code>&amp;gt;</code></td><td>&gt;</td></tr>
+  <tr><td><code>&amp;amp;</code></td><td>&amp;</td></tr>
+  <tr><td><code>&amp;copy;</code></td><td>&copy;</td></tr>
+  <tr><td><code>&amp;#8377;</code></td><td>&#8377;</td></tr>
+  <tr><td><code>&amp;hearts;</code></td><td>&hearts;</td></tr>
+  <tr><td><code>&amp;#128512;</code></td><td>&#128512;</td></tr>
+</table>
+</section>
+
+</main>
+
+<hr>
+<footer>
+  <p><small>Made for HTML practice. <a href="#top">Back to top</a></small></p>
+</footer>
+
+</body>
+</html>

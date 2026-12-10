@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3fb;--card:#fff;--text:#161b40;--muted:#636a8f;--line:#dde1f0;--blue:#3548e8;--sun:#ffbe2e;--good:#0d8a63;--bad:#d63a47;color-scheme:light}
+:root.dark{--bg:#0f1230;--card:#1a1e45;--text:#eef0ff;--muted:#a3a9d1;--line:#30366a;--good:#3ed6a5;--bad:#ff7b85;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+h1,h2,.stats b,.avatar{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.hero{background:var(--blue);color:#fff;padding:1.25rem max(1.25rem,calc(50% - 560px)) 5rem}
+nav,nav div,.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between}
+.hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:2rem;align-items:end;margin-top:2.5rem}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);line-height:1;letter-spacing:-.03em;margin-bottom:1.5rem}
+.chart{display:flex;gap:.75rem;height:190px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-weight:600}
+.bar i{display:block;height:calc(var(--h)*130px + 4px);margin:.3rem 0;background:var(--sun);border-radius:99px 99px 6px 6px;transition:height .7s cubic-bezier(.3,1.4,.5,1)}
+.btn,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:.6rem .9rem}
+.btn{cursor:pointer;font-weight:600;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+.ghost{background:transparent;color:#fff;border-color:#ffffff66}
+.accent{background:var(--sun);border-color:var(--sun);color:#161b40}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1120px;margin:-2.75rem auto 4rem;padding:0 1rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:20px;box-shadow:0 18px 40px #161b4022}
+.stats div{padding:1.1rem 1.4rem;min-width:0}
+.stats b{display:block;font-size:2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span,.meta{color:var(--muted);font-size:.9rem}
+.toolbar{display:flex;gap:.75rem;margin:1.75rem 0;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.25rem}
+.student{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2rem 1.25rem 1.25rem;text-align:center;transition:box-shadow .3s,border-color .3s}
+.student::before{content:"";position:absolute;top:.7rem;left:calc(50% - 24px);width:48px;height:8px;border-radius:9px;background:var(--bg)}
+.student:hover{border-color:var(--blue);box-shadow:0 14px 30px #3548e833}
+.avatar{--ring:var(--good);width:84px;height:84px;margin:0 auto .75rem;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:radial-gradient(var(--card) 60%,#0000 61%),conic-gradient(var(--ring) calc(var(--m)*1%),var(--line) 0)}
+.fail .avatar{--ring:var(--bad)}
+.student h3,.meta{overflow-wrap:anywhere}
+.score{margin:.6rem 0;font-weight:600;color:var(--good)}
+.fail .score{color:var(--bad)}
+.student .actions{justify-content:center}
+.student .btn{padding:.35rem .8rem;font-size:.9rem}
+.enter{animation:pop .45s backwards}
+.leaving{transition:.3s;opacity:0;transform:scale(.8)}
+.grid.list{grid-template-columns:1fr;gap:.6rem}
+.list .student{display:grid;grid-template-columns:auto 1fr auto auto;gap:1rem;align-items:center;text-align:left;padding:.75rem 1rem}
+.list .student::before{display:none}
+.list .avatar{width:56px;height:56px;margin:0;font-size:1rem}
+.empty{text-align:center;padding:3rem;color:var(--muted)}
+dialog{margin:auto;width:min(440px,92vw);border:0;border-radius:20px;background:var(--card);color:var(--text);padding:1.5rem}
+dialog[open]{animation:pop .35s}
+dialog::backdrop{background:#0b0e2699;backdrop-filter:blur(4px)}
+label{display:block;margin-top:.7rem;font-weight:500}
+label input,label select{display:block;width:100%;margin-top:.25rem}
+label small{color:var(--bad)}
+.invalid input{border-color:var(--bad);animation:shake .3s}
+dialog .actions{justify-content:flex-end;margin-top:1rem}
+.toast{position:fixed;left:50%;bottom:1.25rem;translate:-50% 200%;visibility:hidden;display:flex;gap:1rem;align-items:center;background:var(--text);color:var(--bg);padding:.75rem 1.2rem;border-radius:12px;width:max-content;max-width:92vw;transition:.35s}
+.toast.show{translate:-50% 0;visibility:visible}
+.toast button{border:0;background:none;color:inherit;font:600 1rem Figtree,sans-serif;text-decoration:underline;cursor:pointer}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.95)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:700px){
+  .hero-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .toolbar>*{flex:1}
+  .toolbar input{flex-basis:100%}
+  .list .student{grid-template-columns:auto 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav>
+    <strong>Student Management System</strong>
+    <div>
+      <button class="btn ghost" id="theme">Dark mode</button>
+      <button class="btn ghost" id="export">Export CSV</button>
+    </div>
+  </nav>
+  <div class="hero-grid">
+    <div>
+      <h1>Your class,<br>at a glance.</h1>
+      <button class="btn accent" id="add">Add student</button>
+    </div>
+    <div class="chart" id="chart" aria-label="Grade distribution"></div>
+  </div>
+</header>
+
+<main>
+  <section class="stats">
+    <div><b id="total">0</b><span>Students</span></div>
+    <div><b id="avg">0</b><span>Average marks</span></div>
+    <div><b id="pass">0</b><span>Pass rate (%)</span></div>
+    <div><b id="top">-</b><span>Top performer</span></div>
+  </section>
+
+  <section class="toolbar">
+    <input type="search" id="search" placeholder="Search name, roll no. or email" aria-label="Search students">
+    <select id="filter" aria-label="Filter by course"><option value="">All courses</option></select>
+    <select id="sort" aria-label="Sort students">
+      <option value="name">Name A to Z</option>
+      <option value="marks">Highest marks</option>
+      <option value="roll">Roll number</option>
+    </select>
+    <button class="btn" id="view">List view</button>
+  </section>
+
+  <section class="grid" id="grid"></section>
+  <p class="empty" id="empty" hidden>No students to show. Add one or clear your search.</p>
+</main>
+
+<dialog id="modal">
+  <form id="form" novalidate>
+    <h2 id="formTitle">Add student</h2>
+    <label>Full name<input name="name" autocomplete="off"><small></small></label>
+    <label>Roll number<input name="roll" placeholder="CS101"><small></small></label>
+    <label>Email<input name="email" type="email"><small></small></label>
+    <label>Course<select name="course"></select><small></small></label>
+    <label>Marks (0 to 100)<input name="marks" type="number" min="0" max="100"><small></small></label>
+    <div class="actions">
+      <button type="button" class="btn" id="cancel">Cancel</button>
+      <button class="btn accent">Save student</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span></span><button hidden>Undo</button></div>
+<script>
+'use strict';
+
+const $ = (selector) => document.querySelector(selector);
+const COURSES = ['Computer Science', 'Information Technology', 'Electronics', 'Mechanical', 'Commerce'];
+const SAMPLE = [
+  ['Amal', 'CS101', 'amal@example.com', COURSES[0], 91],
+  ['Arun', 'IT102', 'arun@example.com', COURSES[1], 84],
+  ['Karthik', 'EC103', 'karthik@example.com', COURSES[2], 67],
+  ['Rahul', 'CO104', 'rahul@example.com', COURSES[4], 76],
+  ['David', 'ME105', 'david@example.com', COURSES[3], 34],
+].map(([name, roll, email, course, marks], i) => ({ id: `s${i}`, name, roll, email, course, marks }));
+
+// Storage is wrapped so the app still works if the browser blocks it
+const storage = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* keep in memory */ }
+  },
+};
+
+let students = storage.get('sms-students', SAMPLE);
+let editingId = null;
+let undo = null;
+let toastTimer;
+
+const grid = $('#grid'), form = $('#form'), modal = $('#modal'), toast = $('#toast');
+const escapeHTML = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const gradeOf = (m) => (m >= 90 ? 'A+' : m >= 75 ? 'A' : m >= 60 ? 'B' : m >= 40 ? 'C' : 'F');
+const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+const countUp = (element, target) => {
+  const from = Number(element.textContent) || 0;
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(Math.max((now - start) / 600, 0), 1);
+    element.textContent = Math.round(from + (target - from) * t);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+
+const renderStats = () => {
+  const count = students.length;
+  const average = count ? students.reduce((sum, s) => sum + s.marks, 0) / count : 0;
+  const passed = students.filter((s) => s.marks >= 40).length;
+  countUp($('#total'), count);
+  countUp($('#avg'), average);
+  countUp($('#pass'), count ? (passed / count) * 100 : 0);
+  $('#top').textContent = [...students].sort((a, b) => b.marks - a.marks)[0]?.name ?? '-';
+
+  ['A+', 'A', 'B', 'C', 'F'].forEach((grade, i) => {
+    const n = students.filter((s) => gradeOf(s.marks) === grade).length;
+    const bar = $('#chart').children[i];
+    bar.querySelector('b').textContent = n;
+    bar.style.setProperty('--h', count ? n / count : 0);
+  });
+};
+
+const render = () => {
+  const query = $('#search').value.trim().toLowerCase();
+  const course = $('#filter').value;
+  const key = $('#sort').value;
+  const visible = students
+    .filter((s) => (!course || s.course === course) &&
+      `${s.name} ${s.roll} ${s.email}`.toLowerCase().includes(query))
+    .sort((a, b) => (key === 'marks' ? b.marks - a.marks : a[key].localeCompare(b[key], undefined, { numeric: true })));
+
+  // Remember old positions so cards can glide to their new place
+  const before = new Map([...grid.children].map((el) => [el.dataset.id, el.getBoundingClientRect()]));
+
+  grid.innerHTML = visible.map(({ id, name, roll, email, course: c, marks }) => `
+    <article class="student ${marks < 40 ? 'fail' : ''}" data-id="${escapeHTML(id)}">
+      <div class="avatar" style="--m:${Number(marks)}">${escapeHTML(initials(name))}</div>
+      <div><h3>${escapeHTML(name)}</h3><p class="meta">${escapeHTML(roll)}, ${escapeHTML(c)}<br>${escapeHTML(email)}</p></div>
+      <p class="score">${Number(marks)} marks, grade ${gradeOf(marks)}</p>
+      <div class="actions">
+        <button class="btn" data-action="edit">Edit</button>
+        <button class="btn" data-action="delete">Delete</button>
+      </div>
+    </article>`).join('');
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [...grid.children].forEach((el, i) => {
+    const old = before.get(el.dataset.id);
+    if (!old) {
+      el.classList.add('enter');
+      el.style.animationDelay = `${i * 60}ms`;
+    } else if (!still) {
+      const now = el.getBoundingClientRect();
+      el.animate([{ transform: `translate(${old.left - now.left}px, ${old.top - now.top}px)` }, { transform: 'none' }],
+        { duration: 400, easing: 'ease-out' });
+    }
+  });
+  $('#empty').hidden = visible.length > 0;
+};
+
+const save = () => {
+  storage.set('sms-students', students);
+  renderStats();
+  render();
+};
+
+const notify = (message, onUndo = null) => {
+  undo = onUndo;
+  toast.querySelector('span').textContent = message;
+  toast.querySelector('button').hidden = !onUndo;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 5000);
+};
+
+const openForm = (student) => {
+  form.reset();
+  form.querySelectorAll('label').forEach((l) => { l.classList.remove('invalid'); l.querySelector('small').textContent = ''; });
+  editingId = student?.id ?? null;
+  $('#formTitle').textContent = student ? 'Edit student' : 'Add student';
+  if (student) ['name', 'roll', 'email', 'course', 'marks'].forEach((f) => { form.elements[f].value = student[f]; });
+  modal.showModal();
+};
+
+const validate = ({ name, roll, email, marks }) => ({
+  name: name.length < 2 ? 'Enter at least 2 characters.' : '',
+  roll: !roll ? 'Enter a roll number.'
+    : students.some((s) => s.id !== editingId && s.roll.toLowerCase() === roll.toLowerCase()) ? 'This roll number is already used.' : '',
+  email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address.',
+  marks: marks !== '' && marks >= 0 && marks <= 100 ? '' : 'Enter marks from 0 to 100.',
+});
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
+  const errors = validate(data);
+  Object.entries(errors).forEach(([field, message]) => {
+    const label = form.elements[field].closest('label');
+    label.classList.toggle('invalid', Boolean(message));
+    label.querySelector('small').textContent = message;
+  });
+  if (Object.values(errors).some(Boolean)) return;
+
+  const student = { ...data, marks: Number(data.marks), id: editingId ?? `s${Date.now()}` };
+  students = editingId ? students.map((s) => (s.id === editingId ? student : s)) : [...students, student];
+  notify(editingId ? 'Student updated' : 'Student added');
+  modal.close();
+  save();
+});
+
+grid.addEventListener('click', ({ target }) => {
+  const { action } = target.dataset;
+  if (!action) return;
+  const card = target.closest('.student');
+  const student = students.find((s) => s.id === card.dataset.id);
+  if (!student) return;
+  if (action === 'edit') return openForm(student);
+
+  card.classList.add('leaving');
+  setTimeout(() => {
+    students = students.filter((s) => s.id !== student.id);
+    save();
+    notify(`${student.name} deleted`, () => { students = [...students, student]; save(); });
+  }, 300);
+});
+
+toast.querySelector('button').addEventListener('click', () => {
+  undo?.();
+  undo = null;
+  toast.classList.remove('show');
+});
+
+$('#add').addEventListener('click', () => openForm());
+$('#cancel').addEventListener('click', () => modal.close());
+['#search', '#filter', '#sort'].forEach((id) => $(id).addEventListener('input', render));
+
+$('#view').addEventListener('click', ({ target }) => {
+  target.textContent = grid.classList.toggle('list') ? 'Card view' : 'List view';
+});
+
+const setTheme = (dark) => {
+  document.documentElement.classList.toggle('dark', dark);
+  $('#theme').textContent = dark ? 'Light mode' : 'Dark mode';
+  storage.set('sms-dark', dark);
+};
+$('#theme').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+$('#export').addEventListener('click', () => {
+  // Leading quote stops spreadsheet apps from running cell text as a formula
+  const cell = (v) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const rows = [['Name', 'Roll', 'Email', 'Course', 'Marks', 'Grade'],
+    ...students.map((s) => [s.name, s.roll, s.email, s.course, s.marks, gradeOf(s.marks)])];
+  const url = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'students.csv' }).click();
+  URL.revokeObjectURL(url);
+});
+
+// Start up
+const options = COURSES.map((c) => `<option>${c}</option>`).join('');
+$('#filter').insertAdjacentHTML('beforeend', options);
+form.elements.course.innerHTML = options;
+$('#chart').innerHTML = ['A+', 'A', 'B', 'C', 'F'].map((g) => `<div class="bar"><b>0</b><i></i><span>${g}</span></div>`).join('');
+setTheme(storage.get('sms-dark', matchMedia('(prefers-color-scheme: dark)').matches));
+renderStats();
+render();
+</script>
+</body>
+</html>

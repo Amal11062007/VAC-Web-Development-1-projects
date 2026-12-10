@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Showcase</title>
+<style>
+/* =========================================================
+   1. RESET + CUSTOM PROPERTIES (CSS variables)
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1226;
+  --surface: #1a1f3d;
+  --surface-2: #232950;
+  --text: #e8eaff;
+  --muted: #9aa0c7;
+  --accent: #7c5cff;
+  --accent-2: #00d4ff;
+  --accent-3: #ff5c8a;
+  --good: #3ddc97;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(124, 92, 255, .18), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(0, 212, 255, .12), transparent 40%);
+  background-attachment: fixed;
+}
+
+code, .tag { font-family: var(--mono); }
+a { color: var(--accent-2); }
+
+/* =========================================================
+   2. NAVBAR  (position: sticky, flexbox, backdrop-filter)
+   ========================================================= */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: .8rem 1.5rem;
+  background: rgba(15, 18, 38, .7);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.nav .logo { font-weight: 800; letter-spacing: .5px; }
+.nav .logo span { color: var(--accent); }
+.nav ul { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; }
+.nav a {
+  position: relative; display: block; padding: .35rem .7rem;
+  color: var(--muted); text-decoration: none; font-size: .9rem;
+  border-radius: 8px; transition: color .25s, background .25s;
+}
+.nav a::after {                       /* animated underline */
+  content: ""; position: absolute; left: 50%; bottom: 2px;
+  width: 0; height: 2px; background: var(--accent-2);
+  transition: width .3s ease, left .3s ease;
+}
+.nav a:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+.nav a:hover::after { width: 60%; left: 20%; }
+
+/* =========================================================
+   3. HERO  (gradient text, keyframe animations)
+   ========================================================= */
+.hero {
+  min-height: 80vh; display: grid; place-items: center;
+  text-align: center; padding: 4rem 1.5rem; position: relative; overflow: hidden;
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  line-height: 1.05; font-weight: 900;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: gradientShift 6s linear infinite;
+}
+.hero p { max-width: 55ch; margin: 1.2rem auto 2rem; color: var(--muted); font-size: 1.1rem; }
+.hero .cta { animation: fadeUp 1s .4s both; }
+.hero h1 { animation: gradientShift 6s linear infinite, fadeUp .9s both; }
+.hero p  { animation: fadeUp .9s .2s both; }
+
+.blob {
+  position: absolute; border-radius: 50%; filter: blur(60px); opacity: .5; z-index: -1;
+  animation: float 9s ease-in-out infinite;
+}
+.blob.b1 { width: 300px; height: 300px; background: var(--accent); top: 8%; left: 8%; }
+.blob.b2 { width: 260px; height: 260px; background: var(--accent-2); bottom: 8%; right: 10%; animation-delay: -4s; }
+.blob.b3 { width: 200px; height: 200px; background: var(--accent-3); top: 50%; left: 55%; animation-delay: -2s; animation-duration: 12s; }
+
+.btn {
+  display: inline-block; padding: .85rem 1.6rem; border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-weight: 700; text-decoration: none; border: 0; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(124, 92, 255, .4);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1.4), box-shadow .25s;
+}
+.btn:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 14px 30px rgba(124, 92, 255, .55); }
+.btn:active { transform: translateY(0) scale(.97); }
+
+/* =========================================================
+   4. LAYOUT HELPERS
+   ========================================================= */
+main { max-width: 1150px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+section { padding: 3.5rem 0 1rem; }
+section > h2 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem); margin-bottom: .4rem;
+  display: flex; align-items: center; gap: .7rem;
+}
+section > h2::before {
+  content: ""; width: 10px; height: 1.6em; border-radius: 4px;
+  background: linear-gradient(var(--accent), var(--accent-2));
+}
+section > .lead { color: var(--muted); margin-bottom: 1.8rem; max-width: 70ch; }
+h3 { margin: 1.8rem 0 .6rem; font-size: 1.1rem; color: var(--accent-2); }
+
+.demo {
+  background: var(--surface); border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow);
+}
+.demo .tag {
+  display: inline-block; font-size: .75rem; color: var(--good);
+  background: rgba(61, 220, 151, .1); padding: .1rem .5rem; border-radius: 6px; margin-bottom: .7rem;
+}
+.box {
+  background: linear-gradient(135deg, var(--accent), #5a3fd8);
+  color: #fff; border-radius: 8px; padding: .6rem 1rem;
+  font-weight: 700; text-align: center; min-width: 48px;
+}
+.box:nth-child(2) { background: linear-gradient(135deg, var(--accent-3), #d93d6a); }
+.box:nth-child(3) { background: linear-gradient(135deg, var(--accent-2), #0099c0); }
+.box:nth-child(4) { background: linear-gradient(135deg, var(--good), #25a874); }
+.box:nth-child(5) { background: linear-gradient(135deg, #ffb347, #e68a00); }
+
+/* =========================================================
+   5. FLEXBOX
+   ========================================================= */
+.flex-lab { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.fx { display: flex; background: var(--surface-2); border-radius: 10px; padding: .6rem; min-height: 90px; }
+.fx.jc-start   { justify-content: flex-start; }
+.fx.jc-center  { justify-content: center; }
+.fx.jc-end     { justify-content: flex-end; }
+.fx.jc-between { justify-content: space-between; }
+.fx.jc-around  { justify-content: space-around; }
+.fx.jc-evenly  { justify-content: space-evenly; }
+.fx.ai-center  { align-items: center; min-height: 130px; }
+.fx.ai-end     { align-items: flex-end; min-height: 130px; }
+.fx.ai-stretch .box { display: grid; place-items: center; }
+.fx.col        { flex-direction: column; gap: .5rem; min-height: auto; }
+.fx.rev        { flex-direction: row-reverse; }
+.fx.wrap       { flex-wrap: wrap; gap: .5rem; }
+.fx.wrap .box  { flex: 0 0 70px; }
+.fx.grow .box:nth-child(1) { flex: 1; }
+.fx.grow .box:nth-child(2) { flex: 2; }
+.fx.grow .box:nth-child(3) { flex: 0 0 80px; }
+.fx.grow { gap: .5rem; }
+.fx.order .box:nth-child(1) { order: 3; }
+.fx.order .box:nth-child(2) { order: 1; }
+.fx.order .box:nth-child(3) { order: 2; }
+.fx.order { gap: .5rem; }
+.fx.self { gap: .5rem; min-height: 130px; }
+.fx.self .box:nth-child(2) { align-self: flex-end; }
+.fx.self .box:nth-child(3) { align-self: center; }
+
+.center-demo { display: flex; justify-content: center; align-items: center; min-height: 130px;
+  background: var(--surface-2); border-radius: 10px; }
+
+/* Responsive flex nav-card row */
+.cards-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.cards-row .card { flex: 1 1 240px; }
+
+/* =========================================================
+   6. GRID
+   ========================================================= */
+.grid-lab { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.gr { display: grid; gap: .5rem; background: var(--surface-2); border-radius: 10px; padding: .6rem; }
+.gr.cols3 { grid-template-columns: repeat(3, 1fr); }
+.gr.mixed { grid-template-columns: 80px 1fr 2fr; }
+.gr.autofit { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+.gr.span .box:nth-child(1) { grid-column: span 2; }
+.gr.span .box:nth-child(4) { grid-row: span 2; }
+.gr.span { grid-template-columns: repeat(3, 1fr); }
+.gr.dense { grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; }
+.gr.dense .box:nth-child(1) { grid-column: span 3; }
+.gr.dense .box:nth-child(2) { grid-column: span 2; }
+.gr.place { grid-template-columns: repeat(3, 70px); grid-template-rows: repeat(2, 70px);
+  justify-content: center; align-content: center; min-height: 190px; }
+.gr.place .box { display: grid; place-items: center; }
+
+/* grid-template-areas — classic page layout */
+.areas {
+  display: grid; gap: .6rem; min-height: 320px;
+  grid-template-columns: 160px 1fr 140px;
+  grid-template-rows: 60px 1fr 50px;
+  grid-template-areas:
+    "head head head"
+    "side main aside"
+    "foot foot foot";
+}
+.areas > div { border-radius: 10px; display: grid; place-items: center; font-weight: 700; padding: .5rem; }
+.areas .a-head { grid-area: head; background: var(--accent); }
+.areas .a-side { grid-area: side; background: var(--accent-3); }
+.areas .a-main { grid-area: main; background: var(--surface-2); }
+.areas .a-aside{ grid-area: aside; background: var(--accent-2); color: #002; }
+.areas .a-foot { grid-area: foot; background: #ffb347; color: #321; }
+@media (max-width: 600px) {
+  .areas { grid-template-columns: 1fr; grid-template-rows: auto;
+    grid-template-areas: "head" "main" "side" "aside" "foot"; }
+}
+
+/* Gallery grid with hover zoom */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: 110px; gap: .6rem; }
+.gallery div {
+  border-radius: 10px; transition: transform .35s, filter .35s; cursor: pointer;
+  background: linear-gradient(var(--a, 135deg), var(--c1), var(--c2));
+}
+.gallery div:nth-child(1) { --c1:#7c5cff; --c2:#00d4ff; grid-column: span 2; grid-row: span 2; }
+.gallery div:nth-child(2) { --c1:#ff5c8a; --c2:#ffb347; }
+.gallery div:nth-child(3) { --c1:#3ddc97; --c2:#00d4ff; --a: 45deg; }
+.gallery div:nth-child(4) { --c1:#ffb347; --c2:#ff5c8a; grid-column: span 2; }
+.gallery div:nth-child(5) { --c1:#00d4ff; --c2:#7c5cff; --a: 200deg; }
+.gallery div:nth-child(6) { --c1:#ff5c8a; --c2:#7c5cff; grid-row: span 2; }
+.gallery div:nth-child(7) { --c1:#3ddc97; --c2:#ffb347; }
+.gallery div:hover { transform: scale(1.06) rotate(-1deg); filter: saturate(1.5) brightness(1.1); z-index: 2; }
+
+/* =========================================================
+   7. BOX MODEL, COLOR, BACKGROUND, BORDER, SHADOW
+   ========================================================= */
+.props-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+.card {
+  background: var(--surface); border-radius: var(--radius); padding: 1.1rem;
+  border: 1px solid rgba(255, 255, 255, .07); box-shadow: var(--shadow);
+}
+.card h4 { margin-bottom: .5rem; }
+.card p { color: var(--muted); font-size: .92rem; }
+
+.sample {
+  height: 110px; border-radius: 12px; display: grid; place-items: center;
+  font-weight: 800; text-shadow: 0 2px 6px rgba(0, 0, 0, .5); margin-bottom: .8rem;
+}
+.s-linear   { background: linear-gradient(135deg, #7c5cff, #00d4ff); }
+.s-radial   { background: radial-gradient(circle at 30% 30%, #ffb347, #ff5c8a 60%, #7c5cff); }
+.s-conic    { background: conic-gradient(from 0deg, #ff5c8a, #ffb347, #3ddc97, #00d4ff, #7c5cff, #ff5c8a); }
+.s-repeat   { background: repeating-linear-gradient(45deg, #7c5cff 0 12px, #5a3fd8 12px 24px); }
+.s-shadow   { background: var(--surface-2); box-shadow: 0 0 0 3px var(--accent), 0 12px 0 -2px var(--accent-3), 0 20px 30px rgba(0,0,0,.5); margin-bottom: 1.8rem; }
+.s-radius   { background: var(--accent); border-radius: 60px 10px 60px 10px; }
+.s-border   { background: var(--surface-2); border: 4px dashed var(--accent-2); }
+.s-outline  { background: var(--surface-2); outline: 3px solid var(--good); outline-offset: 6px; margin: 6px 6px 1.2rem; }
+.s-glass    { background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.05));
+  backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.25);
+  position: relative; overflow: hidden; }
+.s-glass::before { content: ""; position: absolute; width: 70px; height: 70px; border-radius: 50%;
+  background: var(--accent-3); left: 20%; top: -10px; z-index: -1; }
+.s-clip     { background: linear-gradient(135deg, var(--accent-3), var(--accent)); clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+.s-blend    { background: linear-gradient(90deg, #ff5c8a, #00d4ff); position: relative; }
+.s-blend::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle, #ffb347, transparent 70%); mix-blend-mode: overlay; }
+.s-filter   { background: linear-gradient(135deg, #ffb347, #ff5c8a); filter: hue-rotate(120deg) saturate(1.4) contrast(1.1); }
+.s-mask     { background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 72%);
+          mask-image: radial-gradient(circle, #000 40%, transparent 72%); }
+.s-aspect   { background: var(--accent); aspect-ratio: 16 / 9; height: auto; width: 100%; }
+
+/* =========================================================
+   8. TYPOGRAPHY
+   ========================================================= */
+.type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.t-shadow   { font-size: 2rem; font-weight: 900; text-shadow: 3px 3px 0 var(--accent-3), 6px 6px 0 var(--accent); }
+.t-stroke   { font-size: 2.4rem; font-weight: 900; color: transparent; -webkit-text-stroke: 2px var(--accent-2); }
+.t-spacing  { letter-spacing: .35em; text-transform: uppercase; font-size: .9rem; font-weight: 700; }
+.t-decor    { text-decoration: underline wavy var(--accent-3) 2px; text-underline-offset: 6px; font-size: 1.3rem; }
+.t-columns  { column-count: 2; column-gap: 1.5rem; column-rule: 1px solid rgba(255,255,255,.2); font-size: .9rem; color: var(--muted); }
+.t-clamp    { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+.t-dropcap::first-letter { float: left; font-size: 3.2rem; line-height: .9; padding-right: .4rem; color: var(--accent-3); font-weight: 900; }
+.t-selection::selection, .t-selection *::selection { background: var(--accent-3); color: #fff; }
+
+/* =========================================================
+   9. TRANSFORMS & TRANSITIONS (hover me!)
+   ========================================================= */
+.trans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; }
+.t-item {
+  height: 130px; border-radius: var(--radius); display: grid; place-items: center; text-align: center;
+  font-weight: 700; font-size: .9rem; padding: .5rem; color: #fff; cursor: pointer;
+  background: var(--accent);
+}
+.tr-rotate  { transition: transform .5s; }                      .tr-rotate:hover  { transform: rotate(15deg) scale(1.1); }
+.tr-lift    { transition: transform .3s, box-shadow .3s; background: var(--accent-3); }
+.tr-lift:hover { transform: translateY(-12px); box-shadow: 0 20px 30px rgba(0,0,0,.5); }
+.tr-color   { transition: background-color .4s, color .4s, border-radius .4s; background: var(--accent-2); color: #002; }
+.tr-color:hover { background: #ffb347; border-radius: 50%; }
+.tr-skew    { transition: transform .4s; background: var(--good); color: #022; }
+.tr-skew:hover { transform: skewX(-12deg) scaleX(1.08); }
+.tr-3d      { transition: transform .6s; background: linear-gradient(135deg, var(--accent), var(--accent-3)); }
+.tr-3d:hover { transform: perspective(500px) rotateY(35deg) rotateX(10deg); }
+.tr-width   { transition: padding .4s, letter-spacing .4s; background: #e68a00; }
+.tr-width:hover { padding: 1.6rem; letter-spacing: 3px; }
+
+.ease-demo { display: grid; gap: .6rem; margin-top: 1rem; }
+.ease-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: .8rem; font-size: .85rem; color: var(--muted); }
+.ease-track { background: var(--surface-2); border-radius: 999px; padding: 4px; }
+.ease-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--accent-2); transition: transform 1.5s; }
+.ease-demo:hover .ease-dot { transform: translateX(calc(var(--track, 600px))); }
+.ease-demo:hover .ease-dot { transform: translateX(min(60vw, 560px)); }
+.e1 { transition-timing-function: linear; }
+.e2 { transition-timing-function: ease-in; }
+.e3 { transition-timing-function: ease-out; }
+.e4 { transition-timing-function: ease-in-out; }
+.e5 { transition-timing-function: cubic-bezier(.68, -.6, .32, 1.6); }
+.e6 { transition-timing-function: steps(6, end); }
+
+/* CSS-only toggle switch (checkbox hack) */
+.switch { position: relative; display: inline-block; width: 64px; height: 34px; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; inset: 0; background: #444a77; border-radius: 34px; cursor: pointer; transition: background .3s; }
+.switch .slider::before { content: ""; position: absolute; width: 26px; height: 26px; left: 4px; top: 4px;
+  background: #fff; border-radius: 50%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.switch input:checked + .slider { background: var(--good); }
+.switch input:checked + .slider::before { transform: translateX(30px); }
+.switch input:focus-visible + .slider { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+
+/* =========================================================
+   10. KEYFRAME ANIMATIONS
+   ========================================================= */
+@keyframes gradientShift { to { background-position: 300% 0; } }
+@keyframes fadeUp   { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes float    { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -40px) scale(1.15); } }
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes bounce   { 0%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
+                      50% { transform: translateY(-60px); animation-timing-function: ease-in; } }
+@keyframes pulse    { 0% { box-shadow: 0 0 0 0 rgba(124, 92, 255, .7); } 70% { box-shadow: 0 0 0 25px rgba(124, 92, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0); } }
+@keyframes shake    { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+@keyframes blink    { 50% { border-color: transparent; } }
+@keyframes typing   { from { width: 0; } to { width: 28ch; } }
+@keyframes dots     { 0%, 80%, 100% { transform: scale(.4); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }
+@keyframes morph    { 0%, 100% { border-radius: 50% 50% 50% 50%; background: var(--accent); }
+                      25% { border-radius: 10% 90% 30% 70%; background: var(--accent-3); }
+                      50% { border-radius: 0; background: var(--accent-2); transform: rotate(90deg); }
+                      75% { border-radius: 70% 30% 80% 20%; background: var(--good); } }
+@keyframes marquee  { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes cube     { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+@keyframes orbit    { to { transform: rotate(360deg); } }
+@keyframes wave     { 0%, 100% { height: 14px; } 50% { height: 60px; } }
+@keyframes progress { from { width: 0; } to { width: 100%; } }
+@keyframes flicker  { 0%, 100% { opacity: 1; } 45% { opacity: .35; } 50% { opacity: 1; } 55% { opacity: .5; } }
+
+.anim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.anim-card { background: var(--surface); border-radius: var(--radius); padding: 1rem; border: 1px solid rgba(255,255,255,.07);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .8rem; min-height: 200px; box-shadow: var(--shadow); }
+.anim-card .stage { flex: 1; display: grid; place-items: center; width: 100%; min-height: 110px; }
+.anim-card .label { font-size: .8rem; color: var(--muted); font-family: var(--mono); }
+
+.a-spin   { width: 56px; height: 56px; border-radius: 50%; border: 6px solid var(--surface-2); border-top-color: var(--accent-2); animation: spin 1s linear infinite; }
+.a-bounce { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-3); animation: bounce 1s infinite; }
+.a-pulse  { width: 50px; height: 50px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s infinite; }
+.a-shake  { padding: .6rem 1.2rem; background: var(--accent-3); border-radius: 8px; font-weight: 700; animation: shake .7s infinite; animation-delay: .5s; }
+.a-type   { font-family: var(--mono); white-space: nowrap; overflow: hidden; border-right: 3px solid var(--accent-2);
+  width: 28ch; animation: typing 3s steps(28) infinite alternate, blink .8s step-end infinite; font-size: .85rem; }
+.a-dots   { display: flex; gap: 8px; }
+.a-dots span { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-2); animation: dots 1.2s infinite ease-in-out; }
+.a-dots span:nth-child(2) { animation-delay: .15s; }
+.a-dots span:nth-child(3) { animation-delay: .3s; }
+.a-morph  { width: 60px; height: 60px; animation: morph 6s infinite ease-in-out; }
+.a-wave   { display: flex; align-items: center; gap: 5px; height: 64px; }
+.a-wave i { display: block; width: 8px; border-radius: 4px; background: linear-gradient(var(--accent-2), var(--accent)); animation: wave 1s infinite ease-in-out; }
+.a-wave i:nth-child(2) { animation-delay: .1s; } .a-wave i:nth-child(3) { animation-delay: .2s; }
+.a-wave i:nth-child(4) { animation-delay: .3s; } .a-wave i:nth-child(5) { animation-delay: .4s; }
+.a-orbit  { position: relative; width: 100px; height: 100px; }
+.a-orbit::before { content: ""; position: absolute; inset: 38px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 20px #ffb347; }
+.a-orbit .ring { position: absolute; inset: 0; animation: orbit 3s linear infinite; }
+.a-orbit .ring::after { content: ""; position: absolute; top: 0; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent-2); }
+.a-orbit .ring.r2 { inset: 14px; animation-duration: 1.8s; animation-direction: reverse; }
+.a-orbit .ring.r2::after { background: var(--accent-3); width: 12px; height: 12px; margin-left: -6px; }
+.a-bar    { width: 100%; height: 14px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.a-bar::after { content: ""; display: block; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)); animation: progress 3s ease-in-out infinite alternate; }
+.a-neon   { font-size: 1.8rem; font-weight: 900; color: #fff; letter-spacing: 3px;
+  text-shadow: 0 0 6px #fff, 0 0 16px var(--accent-3), 0 0 32px var(--accent-3); animation: flicker 3s infinite; }
+
+/* 3D cube */
+.scene { width: 80px; height: 80px; perspective: 400px; }
+.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: cube 8s linear infinite; }
+.cube div { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800;
+  border: 2px solid rgba(255,255,255,.6); background: rgba(124, 92, 255, .55); }
+.cube .f { transform: translateZ(40px); }
+.cube .b { transform: rotateY(180deg) translateZ(40px); background: rgba(255, 92, 138, .55); }
+.cube .r { transform: rotateY(90deg) translateZ(40px); background: rgba(0, 212, 255, .55); }
+.cube .l { transform: rotateY(-90deg) translateZ(40px); background: rgba(61, 220, 151, .55); }
+.cube .t { transform: rotateX(90deg) translateZ(40px); background: rgba(255, 179, 71, .55); }
+.cube .bt{ transform: rotateX(-90deg) translateZ(40px); background: rgba(255, 255, 255, .3); }
+
+/* Flip card (hover) */
+.flip { width: 140px; height: 100px; perspective: 600px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform .7s; transform-style: preserve-3d; }
+.flip:hover .flip-inner { transform: rotateY(180deg); }
+.flip-inner > div { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; font-weight: 800; }
+.flip-front { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.flip-back  { background: linear-gradient(135deg, var(--accent-3), #ffb347); transform: rotateY(180deg); }
+
+/* Marquee */
+.marquee { overflow: hidden; background: var(--surface); border-radius: var(--radius); padding: .9rem 0;
+  border: 1px solid rgba(255,255,255,.07); margin-top: 1.2rem; }
+.marquee-track { display: flex; width: max-content; animation: marquee 18s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track span { padding: 0 1.6rem; font-family: var(--mono); color: var(--accent-2); white-space: nowrap; }
+
+/* Staggered list with animation-delay via custom property */
+.stagger { list-style: none; display: grid; gap: .5rem; }
+.stagger li { background: var(--surface-2); padding: .6rem 1rem; border-radius: 10px; border-left: 4px solid var(--accent);
+  animation: fadeUp .8s both; animation-delay: calc(var(--i) * 120ms); }
+
+/* Scroll-driven reveal (progressive enhancement) */
+@supports (animation-timeline: view()) {
+  .reveal { animation: fadeUp linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+}
+
+/* =========================================================
+   11. CSS-ONLY COMPONENTS: tabs, accordion, :target modal
+   ========================================================= */
+.tabs input { display: none; }
+.tabs .tab-labels { display: flex; gap: .3rem; flex-wrap: wrap; border-bottom: 2px solid var(--surface-2); }
+.tabs label { padding: .6rem 1.1rem; cursor: pointer; color: var(--muted); border-radius: 8px 8px 0 0; transition: .25s; }
+.tabs label:hover { color: #fff; background: rgba(255,255,255,.05); }
+.tabs .panel { display: none; padding: 1rem .3rem; animation: fadeUp .5s; }
+#tab1:checked ~ .tab-labels label[for="tab1"],
+#tab2:checked ~ .tab-labels label[for="tab2"],
+#tab3:checked ~ .tab-labels label[for="tab3"] { color: #fff; background: var(--surface-2); box-shadow: inset 0 -3px var(--accent); }
+#tab1:checked ~ .panels .p1,
+#tab2:checked ~ .panels .p2,
+#tab3:checked ~ .panels .p3 { display: block; }
+
+details { background: var(--surface); border-radius: 12px; margin-bottom: .6rem; border: 1px solid rgba(255,255,255,.07); overflow: hidden; }
+summary { cursor: pointer; padding: .9rem 1.1rem; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; transition: background .25s; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: var(--surface-2); }
+summary::after { content: "+"; font-size: 1.4rem; color: var(--accent-2); transition: transform .3s; }
+details[open] summary::after { transform: rotate(135deg); }
+details > div { padding: 0 1.1rem 1rem; color: var(--muted); animation: fadeUp .4s; }
+
+.modal-link { display: inline-block; }
+.modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: rgba(5, 6, 20, .75); backdrop-filter: blur(4px);
+  opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+.modal:target { opacity: 1; visibility: visible; }
+.modal .dialog { background: var(--surface); padding: 2rem; border-radius: 18px; max-width: 420px; margin: 1rem; text-align: center;
+  transform: scale(.8) translateY(30px); transition: transform .4s cubic-bezier(.2, 1.2, .3, 1); box-shadow: var(--shadow); }
+.modal:target .dialog { transform: none; }
+.modal .dialog p { color: var(--muted); margin: .6rem 0 1.2rem; }
+
+/* =========================================================
+   12. POSITIONING, SCROLL SNAP, STICKY, OVERFLOW, MISC
+   ========================================================= */
+.pos-box { position: relative; height: 180px; background: var(--surface-2); border-radius: 12px; overflow: hidden; }
+.pos-box .abs { position: absolute; top: 12px; right: 12px; background: var(--accent-3); padding: .4rem .8rem; border-radius: 8px; font-size: .8rem; font-weight: 700; }
+.pos-box .abs2 { position: absolute; bottom: 12px; left: 12px; background: var(--accent); padding: .4rem .8rem; border-radius: 8px; font-size: .8rem; font-weight: 700; }
+.pos-box .rel { position: relative; top: 55px; left: 40px; display: inline-block; background: var(--accent-2); color: #002; padding: .4rem .8rem; border-radius: 8px; font-size: .8rem; font-weight: 700; }
+.pos-box .ctr { position: absolute; inset: 0; margin: auto; width: 110px; height: 40px; background: var(--good); color: #022; display: grid; place-items: center; border-radius: 8px; font-size: .8rem; font-weight: 700; }
+
+.snap { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .8rem; scrollbar-color: var(--accent) var(--surface-2); }
+.snap > div { flex: 0 0 min(260px, 75%); height: 140px; border-radius: 14px; scroll-snap-align: start; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; }
+.snap > div:nth-child(1) { background: linear-gradient(135deg, #7c5cff, #00d4ff); }
+.snap > div:nth-child(2) { background: linear-gradient(135deg, #ff5c8a, #ffb347); }
+.snap > div:nth-child(3) { background: linear-gradient(135deg, #3ddc97, #00d4ff); }
+.snap > div:nth-child(4) { background: linear-gradient(135deg, #ffb347, #7c5cff); }
+.snap > div:nth-child(5) { background: linear-gradient(135deg, #00d4ff, #ff5c8a); }
+
+/* Form styling + pseudo-classes */
+.form { display: grid; gap: .8rem; max-width: 420px; }
+.form input, .form select, .form textarea {
+  width: 100%; padding: .7rem .9rem; border-radius: 10px; border: 2px solid transparent;
+  background: var(--surface-2); color: var(--text); font: inherit; transition: border-color .25s, box-shadow .25s;
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124, 92, 255, .25); }
+.form input:valid:not(:placeholder-shown) { border-color: var(--good); }
+.form input:invalid:not(:placeholder-shown) { border-color: var(--accent-3); }
+.form input::placeholder { color: #6c73a8; }
+.form input[type="range"] { accent-color: var(--accent-3); padding: 0; }
+.form input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+
+.pseudo-list { list-style: none; counter-reset: item; }
+.pseudo-list li { counter-increment: item; padding: .5rem .5rem .5rem 2.6rem; position: relative; border-radius: 8px; transition: background .2s; }
+.pseudo-list li::before { content: counter(item); position: absolute; left: .4rem; top: .45rem; width: 1.7rem; height: 1.7rem;
+  display: grid; place-items: center; border-radius: 50%; background: var(--accent); font-size: .8rem; font-weight: 800; }
+.pseudo-list li:nth-child(even) { background: rgba(255, 255, 255, .04); }
+.pseudo-list li:hover { background: rgba(124, 92, 255, .2); }
+.pseudo-list li:first-child::after { content: "first-child"; margin-left: .6rem; font-size: .7rem; color: var(--good); font-family: var(--mono); }
+.pseudo-list li:last-child::after  { content: "last-child";  margin-left: .6rem; font-size: .7rem; color: var(--accent-3); font-family: var(--mono); }
+
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: .7rem .9rem; text-align: left; }
+thead th { background: var(--surface-2); position: sticky; top: 0; }
+tbody tr { transition: background .2s, transform .2s; }
+tbody tr:nth-child(even) { background: rgba(255, 255, 255, .03); }
+tbody tr:hover { background: rgba(124, 92, 255, .2); transform: scale(1.01); }
+td code { color: var(--accent-2); }
+
+.badge { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: rgba(61,220,151,.15); color: var(--good); }
+
+/* =========================================================
+   13. FOOTER + MEDIA QUERIES
+   ========================================================= */
+footer { text-align: center; padding: 2.5rem 1rem; color: var(--muted); border-top: 1px solid rgba(255,255,255,.08); font-size: .9rem; }
+
+@media (max-width: 700px) {
+  .nav { flex-direction: column; }
+  .nav ul { justify-content: center; }
+  .gr.dense { grid-template-columns: repeat(2, 1fr); }
+  .gr.dense .box { grid-column: auto !important; }
+  .t-columns { column-count: 1; }
+}
+@media (prefers-color-scheme: light) {
+  /* Example hook — the page is intentionally dark; add light overrides here */
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { .nav, .blob, .modal { display: none; } body { background: #fff; color: #000; } }
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav">
+  <div class="logo">CSS<span>.</span>Showcase</div>
+  <nav>
+    <ul>
+      <li><a href="#flexbox">Flexbox</a></li>
+      <li><a href="#grid">Grid</a></li>
+      <li><a href="#visual">Visual</a></li>
+      <li><a href="#type">Typography</a></li>
+      <li><a href="#transitions">Transitions</a></li>
+      <li><a href="#animations">Animations</a></li>
+      <li><a href="#components">Components</a></li>
+      <li><a href="#misc">More</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  <div>
+    <h1>Pure CSS.</h1>
+    <p>A single-file tour of Flexbox, Grid, transforms, transitions, keyframe animations and modern CSS features. Hover, click and scroll around.</p>
+    <a class="btn cta" href="#flexbox">Start exploring ↓</a>
+  </div>
+</div>
+
+<main>
+
+<!-- ================= FLEXBOX ================= -->
+<section id="flexbox">
+  <h2>Flexbox</h2>
+  <p class="lead">One-dimensional layout. Control direction, alignment, distribution, wrapping and growth of items along a main axis.</p>
+
+  <div class="flex-lab">
+    <div class="demo"><span class="tag">justify-content: flex-start</span>
+      <div class="fx jc-start"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">justify-content: center</span>
+      <div class="fx jc-center"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">justify-content: flex-end</span>
+      <div class="fx jc-end"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">justify-content: space-between</span>
+      <div class="fx jc-between"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">justify-content: space-around</span>
+      <div class="fx jc-around"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">justify-content: space-evenly</span>
+      <div class="fx jc-evenly"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">align-items: center</span>
+      <div class="fx jc-around ai-center"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">align-items: flex-end</span>
+      <div class="fx jc-around ai-end"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">align-items: stretch (default)</span>
+      <div class="fx jc-around ai-stretch" style="min-height:130px;gap:.5rem"><div class="box" style="flex:1">1</div><div class="box" style="flex:1">2</div><div class="box" style="flex:1">3</div></div></div>
+    <div class="demo"><span class="tag">flex-direction: column + gap</span>
+      <div class="fx col"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">flex-direction: row-reverse</span>
+      <div class="fx rev"><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">flex-wrap: wrap + flex-basis</span>
+      <div class="fx wrap"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div><div class="box">6</div><div class="box">7</div></div></div>
+    <div class="demo"><span class="tag">flex-grow: 1 / 2 / fixed 80px</span>
+      <div class="fx grow"><div class="box">1</div><div class="box">2 (×2)</div><div class="box">80px</div></div></div>
+    <div class="demo"><span class="tag">order: 3 / 1 / 2</span>
+      <div class="fx order"><div class="box">A (3)</div><div class="box">B (1)</div><div class="box">C (2)</div></div></div>
+    <div class="demo"><span class="tag">align-self</span>
+      <div class="fx self"><div class="box">start</div><div class="box">end</div><div class="box">center</div></div></div>
+    <div class="demo"><span class="tag">Perfect centering</span>
+      <div class="center-demo"><div class="box">Centered</div></div></div>
+  </div>
+
+  <h3>Real-world: responsive card row (flex: 1 1 240px)</h3>
+  <div class="cards-row">
+    <div class="card"><h4>Fast</h4><p>Flex items grow and shrink to fill available space while respecting a base size.</p></div>
+    <div class="card"><h4>Flexible</h4><p>Resize your window — cards wrap onto new lines automatically with no media query.</p></div>
+    <div class="card"><h4>Simple</h4><p>Just three properties: <code>display</code>, <code>flex-wrap</code>, <code>gap</code>.</p></div>
+  </div>
+</section>
+
+<!-- ================= GRID ================= -->
+<section id="grid">
+  <h2>CSS Grid</h2>
+  <p class="lead">Two-dimensional layout. Define rows and columns, place items precisely, name areas, and build responsive layouts without media queries.</p>
+
+  <div class="grid-lab">
+    <div class="demo"><span class="tag">repeat(3, 1fr)</span>
+      <div class="gr cols3"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div><div class="box">6</div></div></div>
+    <div class="demo"><span class="tag">80px 1fr 2fr</span>
+      <div class="gr mixed"><div class="box">80px</div><div class="box">1fr</div><div class="box">2fr</div></div></div>
+    <div class="demo"><span class="tag">repeat(auto-fit, minmax(80px, 1fr))</span>
+      <div class="gr autofit"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div></div></div>
+    <div class="demo"><span class="tag">grid-column / grid-row: span</span>
+      <div class="gr span"><div class="box">span 2 cols</div><div class="box">2</div><div class="box">3</div><div class="box">span 2 rows</div><div class="box">5</div><div class="box">6</div></div></div>
+    <div class="demo"><span class="tag">grid-auto-flow: dense</span>
+      <div class="gr dense"><div class="box">span 3</div><div class="box">span 2</div><div class="box">1</div><div class="box">2</div><div class="box">3</div></div></div>
+    <div class="demo"><span class="tag">justify-content / align-content / place-items</span>
+      <div class="gr place"><div class="box">1</div><div class="box">2</div><div class="box">3</div><div class="box">4</div><div class="box">5</div><div class="box">6</div></div></div>
+  </div>
+
+  <h3>grid-template-areas — classic page layout</h3>
+  <div class="demo">
+    <div class="areas">
+      <div class="a-head">header</div><div class="a-side">sidebar</div><div class="a-main">main content</div>
+      <div class="a-aside">aside</div><div class="a-foot">footer</div>
+    </div>
+  </div>
+
+  <h3>Mosaic gallery (auto-fill, grid-auto-rows, spans) — hover tiles</h3>
+  <div class="gallery">
+    <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+  </div>
+</section>
+
+<!-- ================= VISUAL PROPERTIES ================= -->
+<section id="visual">
+  <h2>Visual Properties</h2>
+  <p class="lead">Backgrounds, gradients, borders, shadows, filters, clipping, masking and blending.</p>
+
+  <div class="props-grid">
+    <div class="card"><div class="sample s-linear">linear-gradient</div><h4>Linear gradient</h4><p>Smooth blend along an angle.</p></div>
+    <div class="card"><div class="sample s-radial">radial-gradient</div><h4>Radial gradient</h4><p>Colors radiate from a point.</p></div>
+    <div class="card"><div class="sample s-conic">conic-gradient</div><h4>Conic gradient</h4><p>Great for color wheels and pie charts.</p></div>
+    <div class="card"><div class="sample s-repeat">repeating</div><h4>Repeating gradient</h4><p>Stripes and patterns with no images.</p></div>
+    <div class="card"><div class="sample s-shadow">box-shadow</div><h4>Layered box-shadow</h4><p>Multiple comma-separated shadows.</p></div>
+    <div class="card"><div class="sample s-radius">border-radius</div><h4>Border radius</h4><p>Different value per corner.</p></div>
+    <div class="card"><div class="sample s-border">border</div><h4>Border styles</h4><p>solid, dashed, dotted, double…</p></div>
+    <div class="card"><div class="sample s-outline">outline</div><h4>Outline + offset</h4><p>Doesn't affect layout.</p></div>
+    <div class="card"><div class="sample s-glass">backdrop-filter</div><h4>Glassmorphism</h4><p>Blur what's behind an element.</p></div>
+    <div class="card"><div class="sample s-clip">clip-path</div><h4>clip-path</h4><p>Cut elements into any polygon.</p></div>
+    <div class="card"><div class="sample s-blend">mix-blend-mode</div><h4>Blend modes</h4><p>Overlay, multiply, screen…</p></div>
+    <div class="card"><div class="sample s-filter">filter</div><h4>filter</h4><p>hue-rotate, saturate, blur, contrast.</p></div>
+    <div class="card"><div class="sample s-mask">mask-image</div><h4>Masking</h4><p>Fade edges with gradients.</p></div>
+    <div class="card"><div class="sample s-aspect">16 / 9</div><h4>aspect-ratio</h4><p>Keep proportions at any width.</p></div>
+  </div>
+</section>
+
+<!-- ================= TYPOGRAPHY ================= -->
+<section id="type">
+  <h2>Typography</h2>
+  <p class="lead">Text shadows, strokes, spacing, decoration, columns, line clamping and pseudo-elements.</p>
+  <div class="type-grid">
+    <div class="card"><div class="t-shadow">Layered shadow</div></div>
+    <div class="card"><div class="t-stroke">Outlined</div></div>
+    <div class="card"><div class="t-spacing">letter-spacing wide</div></div>
+    <div class="card"><div class="t-decor">Wavy underline</div></div>
+    <div class="card"><p class="t-dropcap">Drop caps use the ::first-letter pseudo-element with float. They give paragraphs an editorial feel without any extra markup.</p></div>
+    <div class="card"><p class="t-columns">CSS columns flow text into multiple balanced columns automatically. Add a column-rule for a divider and column-gap for spacing. Resize the window and see it collapse to one column on small screens.</p></div>
+    <div class="card"><p class="t-clamp">line-clamp truncates long text after a set number of lines and adds an ellipsis. This sentence keeps going on and on so that it will definitely be cut off after exactly two lines of text are displayed to the reader.</p></div>
+    <div class="card t-selection"><p>Select this text — the ::selection pseudo-element changes the highlight color.</p></div>
+  </div>
+</section>
+
+<!-- ================= TRANSITIONS ================= -->
+<section id="transitions">
+  <h2>Transforms &amp; Transitions</h2>
+  <p class="lead">Hover over the tiles. Transitions smoothly interpolate property changes between two states.</p>
+
+  <div class="trans-grid">
+    <div class="t-item tr-rotate">rotate + scale</div>
+    <div class="t-item tr-lift">translateY + shadow</div>
+    <div class="t-item tr-color">color + radius</div>
+    <div class="t-item tr-skew">skew</div>
+    <div class="t-item tr-3d">3D perspective</div>
+    <div class="t-item tr-width">padding + spacing</div>
+  </div>
+
+  <h3>transition-timing-function — hover this block to race the dots</h3>
+  <div class="demo ease-demo">
+    <div class="ease-row"><span>linear</span><div class="ease-track"><div class="ease-dot e1"></div></div></div>
+    <div class="ease-row"><span>ease-in</span><div class="ease-track"><div class="ease-dot e2"></div></div></div>
+    <div class="ease-row"><span>ease-out</span><div class="ease-track"><div class="ease-dot e3"></div></div></div>
+    <div class="ease-row"><span>ease-in-out</span><div class="ease-track"><div class="ease-dot e4"></div></div></div>
+    <div class="ease-row"><span>cubic-bezier</span><div class="ease-track"><div class="ease-dot e5"></div></div></div>
+    <div class="ease-row"><span>steps(6)</span><div class="ease-track"><div class="ease-dot e6"></div></div></div>
+  </div>
+
+  <h3>CSS-only toggle switch (checkbox + :checked + sibling selector)</h3>
+  <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+</section>
+
+<!-- ================= ANIMATIONS ================= -->
+<section id="animations">
+  <h2>@keyframes Animations</h2>
+  <p class="lead">Animations run on their own with @keyframes — control duration, delay, iteration, direction, fill-mode and timing.</p>
+
+  <div class="anim-grid">
+    <div class="anim-card"><div class="stage"><div class="a-spin"></div></div><span class="label">rotate · linear · infinite</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-bounce"></div></div><span class="label">translateY · per-keyframe easing</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-pulse"></div></div><span class="label">box-shadow pulse</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-shake">Shake!</div></div><span class="label">translateX · delay</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-type">Hello, pure CSS typing!</div></div><span class="label">steps() · width · caret blink</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-dots"><span></span><span></span><span></span></div></div><span class="label">staggered animation-delay</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-morph"></div></div><span class="label">border-radius + color morph</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-wave"><i></i><i></i><i></i><i></i><i></i></div></div><span class="label">equalizer bars</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-orbit"><div class="ring"></div><div class="ring r2"></div></div></div><span class="label">orbit · reverse direction</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-bar"></div></div><span class="label">progress · alternate</span></div>
+    <div class="anim-card"><div class="stage"><div class="a-neon">NEON</div></div><span class="label">text-shadow glow + flicker</span></div>
+    <div class="anim-card"><div class="stage"><div class="scene"><div class="cube">
+      <div class="f">F</div><div class="b">B</div><div class="r">R</div><div class="l">L</div><div class="t">T</div><div class="bt">D</div>
+    </div></div></div><span class="label">3D cube · preserve-3d</span></div>
+    <div class="anim-card"><div class="stage"><div class="flip"><div class="flip-inner">
+      <div class="flip-front">Hover me</div><div class="flip-back">Backside!</div>
+    </div></div></div><span class="label">flip card · backface-visibility</span></div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>flexbox</span><span>grid</span><span>@keyframes</span><span>transition</span><span>transform</span><span>clip-path</span><span>custom properties</span><span>clamp()</span><span>:has()</span><span>aspect-ratio</span>
+      <span>flexbox</span><span>grid</span><span>@keyframes</span><span>transition</span><span>transform</span><span>clip-path</span><span>custom properties</span><span>clamp()</span><span>:has()</span><span>aspect-ratio</span>
+    </div>
+  </div>
+
+  <h3>Staggered entrance (animation-delay: calc(var(--i) * 120ms))</h3>
+  <ul class="stagger">
+    <li style="--i:0">First item slides in</li>
+    <li style="--i:1">Then the second</li>
+    <li style="--i:2">Then the third</li>
+    <li style="--i:3">And finally the fourth</li>
+  </ul>
+
+  <h3>Scroll-driven reveal (animation-timeline: view() — supported browsers)</h3>
+  <div class="card reveal"><p>This card fades up as it scrolls into view, with no JavaScript or IntersectionObserver. Browsers without support just show it normally.</p></div>
+</section>
+
+<!-- ================= COMPONENTS ================= -->
+<section id="components">
+  <h2>CSS-Only Components</h2>
+  <p class="lead">Interactive UI built from native HTML + selectors like :checked, :target, [open], :hover and :focus.</p>
+
+  <h3>Tabs (radio inputs + sibling combinator)</h3>
+  <div class="demo tabs">
+    <input type="radio" name="t" id="tab1" checked>
+    <input type="radio" name="t" id="tab2">
+    <input type="radio" name="t" id="tab3">
+    <div class="tab-labels">
+      <label for="tab1">Selectors</label><label for="tab2">Cascade</label><label for="tab3">Units</label>
+    </div>
+    <div class="panels">
+      <div class="panel p1"><p>Selectors target elements: type, class, id, attribute, pseudo-class, pseudo-element and combinators (<code>&gt;</code>, <code>+</code>, <code>~</code>).</p></div>
+      <div class="panel p2"><p>The cascade decides which rule wins: origin and importance, then specificity, then source order. Layers (<code>@layer</code>) give you more control.</p></div>
+      <div class="panel p3"><p>Units: <code>px</code>, <code>rem</code>, <code>em</code>, <code>%</code>, <code>vw</code>, <code>vh</code>, <code>ch</code>, <code>fr</code>, plus <code>clamp()</code>, <code>min()</code>, <code>max()</code> and <code>calc()</code>.</p></div>
+    </div>
+  </div>
+
+  <h3>Accordion (details / summary)</h3>
+  <details open><summary>What is the box model?</summary><div>Every element is a box: content, padding, border and margin. <code>box-sizing: border-box</code> makes width include padding and border.</div></details>
+  <details><summary>Flexbox vs Grid?</summary><div>Use Flexbox for one-dimensional flows (a row or a column) and Grid when you need rows and columns together.</div></details>
+  <details><summary>Why use CSS variables?</summary><div>Custom properties cascade, can be overridden per component, and make theming trivial — like <code>--accent</code> in this page.</div></details>
+
+  <h3>Modal (:target)</h3>
+  <a class="btn modal-link" href="#modal">Open modal</a>
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h3 style="margin-top:0">Hello from :target 👋</h3>
+      <p>This dialog opens when the URL hash matches its id. No JavaScript required.</p>
+      <a class="btn" href="#components">Close</a>
+    </div>
+  </div>
+
+  <h3>Form styling (:focus, :valid, :invalid, accent-color)</h3>
+  <form class="form demo" onsubmit="return false">
+    <input type="text" placeholder="Name (required)" required>
+    <input type="email" placeholder="Email (try typing an invalid one)" required>
+    <select><option>Choose a plan</option><option>Free</option><option>Pro</option></select>
+    <input type="range" min="0" max="100" value="60">
+    <label><input type="checkbox" checked> I love CSS</label>
+    <textarea rows="3" placeholder="Message"></textarea>
+    <button class="btn" type="submit">Send</button>
+  </form>
+</section>
+
+<!-- ================= MISC ================= -->
+<section id="misc">
+  <h2>Positioning, Snap &amp; More</h2>
+  <p class="lead">Positioning, scroll snapping, counters, structural pseudo-classes and styled tables.</p>
+
+  <div class="props-grid">
+    <div class="card">
+      <h4>position: relative / absolute</h4><br>
+      <div class="pos-box">
+        <span class="abs">top / right</span><span class="abs2">bottom / left</span>
+        <span class="rel">relative offset</span><div class="ctr">inset: 0; margin: auto</div>
+      </div>
+    </div>
+    <div class="card">
+      <h4>Counters &amp; structural pseudo-classes</h4><br>
+      <ul class="pseudo-list">
+        <li>::before + counter()</li><li>:nth-child(even)</li><li>:hover highlight</li><li>:last-child</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Scroll snap (swipe or scroll horizontally)</h3>
+  <div class="snap"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+
+  <h3>Styled table</h3>
+  <div class="demo" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Property</th><th>Purpose</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><code>display: flex</code></td><td>1D layout</td><td><span class="badge">Universal</span></td></tr>
+        <tr><td><code>display: grid</code></td><td>2D layout</td><td><span class="badge">Universal</span></td></tr>
+        <tr><td><code>gap</code></td><td>Spacing between items</td><td><span class="badge">Universal</span></td></tr>
+        <tr><td><code>aspect-ratio</code></td><td>Keep proportions</td><td><span class="badge">Modern</span></td></tr>
+        <tr><td><code>:has()</code></td><td>Parent selector</td><td><span class="badge">Modern</span></td></tr>
+        <tr><td><code>animation-timeline</code></td><td>Scroll-driven animation</td><td><span class="badge" style="background:rgba(255,179,71,.15);color:#ffb347">Emerging</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>Built with HTML &amp; CSS only · no JavaScript · try resizing the window 📐</footer>
+
+</body>
+</html>
