@@ -1,0 +1,477 @@
+
+import React, { useState, useRef } from "react";
+
+const emojis = ["🍓", "🚀", "🐼", "🍕", "🦋", "🎸"];
+
+const createCards = () => {
+  const deck = emojis.flatMap((emoji, index) => [
+    { id: index, emoji, uniqueId: `${index}-a` },
+    { id: index, emoji, uniqueId: `${index}-b` }
+  ]);
+
+  return deck.sort(() => Math.random() - 0.5);
+};
+
+export default function App() {
+  const [cards, setCards] = useState(createCards);
+  const [selected, setSelected] = useState([]);
+  const [matched, setMatched] = useState([]);
+  const [moves, setMoves] = useState(0);
+  const [score, setScore] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [shuffling, setShuffling] = useState(false);
+  const [message, setMessage] = useState("Let's play! 🚀");
+
+  const audioRef = useRef(null);
+  const timerRef = useRef(null);
+
+  const gameFinished = matched.length === 6;
+
+  // SOUND EFFECTS
+  const playSound = (type) => {
+    if (!soundEnabled) return;
+
+    try {
+      if (!audioRef.current) {
+        audioRef.current = new (
+          window.AudioContext || window.webkitAudioContext
+        )();
+      }
+
+      const ctx = audioRef.current;
+
+      if (ctx.state === "suspended") ctx.resume();
+
+      const sounds = {
+        flip: [650],
+        correct: [523, 659, 784, 1047, 1318],
+        wrong: [400, 320, 240, 160],
+        win: [523, 659, 784, 1047, 1318]
+      };
+
+      sounds[type].forEach((frequency, index) => {
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        const start = ctx.currentTime +
+          (type === "flip" ? 0 : index * 0.13);
+
+        const duration = type === "flip" ? 0.09 : 0.22;
+
+        oscillator.type =
+          type === "wrong" ? "triangle" : "sine";
+
+        oscillator.frequency.setValueAtTime(frequency, start);
+
+        gain.gain.setValueAtTime(
+          type === "flip" ? 0.08 : 0.15, start
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+          0.001, start + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        oscillator.start(start);
+        oscillator.stop(start + duration);
+      });
+
+    } catch (error) {
+      console.log("Audio unavailable");
+    }
+  };
+
+  // FLIP CARD
+  const handleClick = (card) => {
+    if (
+      locked ||
+      shuffling ||
+      selected.includes(card.uniqueId) ||
+      matched.includes(card.id) ||
+      gameFinished
+    ) return;
+
+    playSound("flip");
+
+    const nextSelected = [...selected, card.uniqueId];
+    setSelected(nextSelected);
+
+    if (nextSelected.length === 2) {
+      setMoves(prev => prev + 1);
+      setLocked(true);
+
+      const chosen = cards.filter(c =>
+        nextSelected.includes(c.uniqueId)
+      );
+
+      if (chosen[0].id === chosen[1].id) {
+        setMatched(prev => [...prev, chosen[0].id]);
+        setScore(prev => prev + 10);
+        setMessage("🎉 Fantastic! Perfect Match!");
+
+        playSound("correct");
+
+        setSelected([]);
+        setLocked(false);
+
+        if (matched.length === 5) {
+          setTimeout(() => {
+            setMessage("🏆 YOU WON! Amazing job! 🎊");
+            playSound("win");
+          }, 400);
+        }
+
+      } else {
+        setMessage("❌ Wrong match! Try again!");
+        playSound("wrong");
+
+        timerRef.current = setTimeout(() => {
+          setSelected([]);
+          setLocked(false);
+          setMessage("Keep trying! 💪");
+        }, 1100);
+      }
+    }
+  };
+
+  // SHUFFLE WITH ANIMATION
+  const shuffleGame = () => {
+    if (locked || shuffling || gameFinished) return;
+
+    setShuffling(true);
+    setSelected([]);
+    setMessage("🔀 Shuffling cards...");
+
+    timerRef.current = setTimeout(() => {
+      setCards(prevCards => {
+        const remaining = prevCards.filter(
+          card => !matched.includes(card.id)
+        );
+
+        const shuffled = [...remaining].sort(
+          () => Math.random() - 0.5
+        );
+
+        let index = 0;
+
+        return prevCards.map(card => {
+          if (matched.includes(card.id)) return card;
+          return shuffled[index++];
+        });
+      });
+
+      setShuffling(false);
+      setMessage("✨ Cards shuffled! Keep playing!");
+    }, 650);
+  };
+
+  // RESTART
+  const restartGame = () => {
+    clearTimeout(timerRef.current);
+
+    setCards(createCards());
+    setSelected([]);
+    setMatched([]);
+    setMoves(0);
+    setScore(0);
+    setLocked(false);
+    setShuffling(false);
+    setMessage("Let's play! 🚀");
+  };
+
+  // SOUND TOGGLE
+  const toggleSound = () => {
+    setSoundEnabled(prev => !prev);
+  };
+
+  return (
+    <div className="game">
+
+      <style>{`
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          min-height: 100vh;
+          font-family: Arial, sans-serif;
+          background: linear-gradient(135deg,#667eea,#764ba2,#f093fb);
+        }
+
+        .game {
+          width: calc(100% - 30px);
+          max-width: 650px;
+          margin: 30px auto;
+          text-align: center;
+          padding: 30px;
+          border-radius: 25px;
+          background: rgba(255,255,255,.18);
+          backdrop-filter: blur(15px);
+          border: 1px solid rgba(255,255,255,.3);
+          box-shadow: 0 15px 45px rgba(0,0,0,.2);
+        }
+
+        h1 {
+          color: white;
+          font-size: 36px;
+          margin-bottom: 10px;
+        }
+
+        .subtitle {
+          color: #f4eaff;
+          margin-bottom: 25px;
+        }
+
+        .stats {
+          display: flex;
+          justify-content: center;
+          gap: 15px;
+          margin-bottom: 25px;
+          flex-wrap: wrap;
+        }
+
+        .stat {
+          background: rgba(255,255,255,.2);
+          padding: 12px 22px;
+          border-radius: 15px;
+          color: white;
+          font-weight: bold;
+          min-width: 110px;
+        }
+
+        .stat span {
+          display: block;
+          font-size: 25px;
+          margin-top: 5px;
+        }
+
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(4,1fr);
+          gap: 15px;
+          max-width: 440px;
+          margin: auto;
+        }
+
+        .card {
+          height: 115px;
+          border-radius: 18px;
+          background: linear-gradient(135deg,#ff758c,#ff7eb3);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-size: 42px;
+          cursor: pointer;
+          transition: .3s;
+          box-shadow: 0 6px 15px rgba(0,0,0,.2);
+          user-select: none;
+        }
+
+        .card:hover:not(.open):not(.matched) {
+          transform: translateY(-5px) scale(1.04);
+        }
+
+        .card.open {
+          background: white;
+          animation: flip .3s ease;
+        }
+
+        .card.matched {
+          background: linear-gradient(135deg,#a8ff78,#78ffd6);
+          cursor: default;
+          animation: pop .4s ease;
+        }
+
+        .card.shuffling {
+          animation: cardShuffle .65s ease-in-out;
+        }
+
+        @keyframes flip {
+          from { transform: scale(.8) rotateY(90deg); }
+          to { transform: scale(1) rotateY(0); }
+        }
+
+        @keyframes pop {
+          0% { transform: scale(.8); }
+          60% { transform: scale(1.12); }
+          100% { transform: scale(1); }
+        }
+
+        @keyframes cardShuffle {
+          0% {
+            transform: translate(0,0) rotate(0) scale(1);
+          }
+          25% {
+            transform: translate(-12px,-15px) rotate(-12deg) scale(.9);
+          }
+          50% {
+            transform: translate(12px,10px) rotate(12deg) scale(.85);
+            opacity: .7;
+          }
+          75% {
+            transform: translate(-8px,5px) rotate(-8deg) scale(.95);
+          }
+          100% {
+            transform: translate(0,0) rotate(0) scale(1);
+            opacity: 1;
+          }
+        }
+
+        .controls {
+          margin-top: 25px;
+          display: flex;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        button {
+          border: none;
+          padding: 13px 20px;
+          border-radius: 30px;
+          font-size: 14px;
+          font-weight: bold;
+          cursor: pointer;
+          transition: .3s;
+        }
+
+        button:hover:not(:disabled) {
+          transform: translateY(-3px);
+          box-shadow: 0 5px 15px rgba(0,0,0,.2);
+        }
+
+        button:disabled {
+          opacity: .5;
+          cursor: not-allowed;
+        }
+
+        .restart {
+          background: #ffe66d;
+          color: #4a347c;
+        }
+
+        .shuffle {
+          background: #7dffcf;
+          color: #245b49;
+        }
+
+        .sound {
+          background: white;
+          color: #593b8e;
+        }
+
+        .message {
+          color: white;
+          font-size: 20px;
+          font-weight: bold;
+          margin-top: 20px;
+          min-height: 28px;
+        }
+
+        .instructions {
+          color: #eee5ff;
+          font-size: 13px;
+          margin-top: 15px;
+        }
+
+        @media(max-width:500px) {
+          .game {
+            padding: 20px 12px;
+          }
+
+          h1 {
+            font-size: 27px;
+          }
+
+          .card {
+            height: 85px;
+            font-size: 32px;
+          }
+
+          .grid {
+            gap: 10px;
+          }
+
+          .stat {
+            min-width: 90px;
+            padding: 10px;
+          }
+        }
+      `}</style>
+
+      <h1>🎮 Emoji Match</h1>
+
+      <p className="subtitle">
+        Find all the matching emoji pairs!
+      </p>
+
+      <div className="stats">
+        <div className="stat">
+          MOVES
+          <span>{moves}</span>
+        </div>
+
+        <div className="stat">
+          MATCHED
+          <span>{matched.length}/6</span>
+        </div>
+
+        <div className="stat">
+          SCORE
+          <span>{score}</span>
+        </div>
+      </div>
+
+      <div className="grid">
+        {cards.map(card => {
+          const isOpen = selected.includes(card.uniqueId);
+          const isMatched = matched.includes(card.id);
+
+          return (
+            <div
+              key={card.uniqueId}
+              className={`card
+                ${isOpen ? "open" : ""}
+                ${isMatched ? "matched" : ""}
+                ${shuffling && !isMatched ? "shuffling" : ""}
+              `}
+              onClick={() => handleClick(card)}
+            >
+              {(isOpen || isMatched) ? card.emoji : "❓"}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="message">{message}</div>
+
+      <div className="controls">
+        <button className="restart" onClick={restartGame}>
+          🔄 Restart
+        </button>
+
+        <button
+          className="shuffle"
+          onClick={shuffleGame}
+          disabled={shuffling || locked || gameFinished}
+        >
+          🔀 Shuffle
+        </button>
+
+        <button className="sound" onClick={toggleSound}>
+          {soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF"}
+        </button>
+      </div>
+
+      <p className="instructions">
+        Match two identical cards to earn 10 points!
+      </p>
+
+    </div>
+  );
+}
